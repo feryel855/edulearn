@@ -1,0 +1,7 @@
+com\elearning\entity\Course.class
+com\elearning\ElearningApplication.class
+com\elearning\config\DataInitializer.class
+com\elearning\config\SecurityConfig.class
+com\elearning\controller\CourseController.class
+com\elearning\repository\CourseRepository.class
+com\elearning\entity\Course$CourseBuilder.class

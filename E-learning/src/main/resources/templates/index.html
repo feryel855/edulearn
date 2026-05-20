@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EduLearn - Plateforme e-learning moderne. Apprenez Java, Python, Web, DevOps avec des cours vidéo de qualité.">
+    <title>EduLearn - Apprenez à votre rythme</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== GLOBAL ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0f0f1a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1a1a2e; }
+        ::-webkit-scrollbar-thumb { background: #6C63FF; border-radius: 3px; }
+
+        /* ===== NAVBAR ===== */
+        .navbar-custom {
+            background: rgba(15, 15, 26, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        .navbar-brand-logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+        .navbar-brand-logo span { color: #4FACFE; }
+        .nav-link-custom {
+            color: #a0aec0 !important;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.4rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .nav-link-custom:hover {
+            color: #fff !important;
+            background: rgba(108, 99, 255, 0.15);
+        }
+        .btn-nav-cta {
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            color: #fff !important;
+            font-weight: 600;
+            padding: 0.45rem 1.3rem !important;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.35);
+        }
+        .btn-nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(108, 99, 255, 0.55);
+        }
+
+        /* ===== HERO ===== */
+        .hero-section {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0533 0%, #0f0f1a 30%, #0a1628 60%, #0f1e3a 100%);
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding-top: 80px;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(108, 99, 255, 0.15) 0%, transparent 70%);
+            top: -150px;
+            left: -200px;
+            border-radius: 50%;
+        }
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(79, 172, 254, 0.12) 0%, transparent 70%);
+            bottom: -100px;
+            right: -100px;
+            border-radius: 50%;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(108, 99, 255, 0.15);
+            border: 1px solid rgba(108, 99, 255, 0.35);
+            color: #a78bfa;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .hero-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.15;
+            color: #fff;
+            margin-bottom: 1.25rem;
+            letter-spacing: -1px;
+        }
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: #94a3b8;
+            font-weight: 400;
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+            max-width: 520px;
+        }
+        .btn-hero-primary {
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            color: #fff;
+            font-weight: 700;
+            padding: 0.9rem 2.2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 30px rgba(108, 99, 255, 0.45);
+            transition: all 0.3s ease;
+        }
+        .btn-hero-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(108, 99, 255, 0.6);
+            color: #fff;
+        }
+        .btn-hero-secondary {
+            background: transparent;
+            color: #a0aec0;
+            font-weight: 600;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            border: 1px solid rgba(160, 174, 192, 0.3);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-hero-secondary:hover {
+            border-color: rgba(108, 99, 255, 0.5);
+            color: #6C63FF;
+            background: rgba(108, 99, 255, 0.07);
+        }
+        .hero-stats {
+            display: flex;
+            gap: 2.5rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+        .stat-item { text-align: left; }
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label { font-size: 0.8rem; color: #64748b; font-weight: 500; margin-top: -4px; }
+
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero-card-float {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 380px;
+            animation: floatCard 4s ease-in-out infinite;
+        }
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-16px); }
+        }
+        .hero-card-inner-img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        .hero-card-tag {
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .hero-card-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+        .hero-card-meta { font-size: 0.8rem; color: #64748b; display: flex; align-items: center; gap: 6px; }
+        .hero-card-progress { margin-top: 1rem; }
+        .progress-bar-custom {
+            height: 5px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 68%;
+            background: linear-gradient(90deg, #6C63FF, #4FACFE);
+            border-radius: 3px;
+            animation: progressAnim 2s ease-out forwards;
+        }
+        @keyframes progressAnim { from { width: 0; } to { width: 68%; } }
+
+        /* ===== COURSES SECTION ===== */
+        .courses-section {
+            padding: 6rem 0;
+            background: #0f0f1a;
+            position: relative;
+        }
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(108, 99, 255, 0.12);
+            border: 1px solid rgba(108, 99, 255, 0.25);
+            color: #818cf8;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.35rem 1rem;
+            border-radius: 50px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .section-title {
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+        .section-subtitle { font-size: 1rem; color: #64748b; font-weight: 400; margin-top: 0.5rem; }
+
+        /* ===== COURSE CARDS ===== */
+        .course-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .course-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(108, 99, 255, 0.4);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(108, 99, 255, 0.2);
+            background: rgba(255,255,255,0.05);
+        }
+        .course-img-wrapper {
+            position: relative;
+            overflow: hidden;
+            height: 210px;
+        }
+        .course-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .course-card:hover .course-img { transform: scale(1.07); }
+        .course-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.75) 100%);
+        }
+        .course-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(108, 99, 255, 0.9);
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .course-card:hover .course-play-btn { transform: translate(-50%, -50%) scale(1); }
+
+        .course-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.28rem 0.85rem;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-java    { background: rgba(255, 140, 0, 0.2); color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+        .badge-web     { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(96,165,250,0.3); }
+        .badge-python  { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+        .badge-devops  { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+        .badge-default { background: rgba(108, 99, 255, 0.2); color: #a78bfa; border: 1px solid rgba(167,139,250,0.3); }
+
+        .course-body {
+            padding: 1.4rem 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .course-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 0.6rem;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .course-desc {
+            font-size: 0.845rem;
+            color: #64748b;
+            line-height: 1.65;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 1.1rem;
+        }
+        .course-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .meta-item i { color: #6C63FF; font-size: 0.85rem; }
+        .niveau-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.2rem 0.65rem;
+            border-radius: 50px;
+        }
+        .niveau-debutant   { background: rgba(34, 197, 94, 0.12);  color: #4ade80; border: 1px solid rgba(74,222,128,0.2); }
+        .niveau-intermediaire { background: rgba(251, 191, 36, 0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2); }
+        .niveau-avance     { background: rgba(239, 68, 68, 0.12);  color: #f87171; border: 1px solid rgba(248,113,113,0.2); }
+
+        .btn-voir-cours {
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            color: #fff;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            border: none;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+        .btn-voir-cours:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 99, 255, 0.5);
+            color: #fff;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer-custom {
+            background: #080812;
+            border-top: 1px solid rgba(108, 99, 255, 0.12);
+            padding: 3rem 0 2rem;
+        }
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .footer-tagline { font-size: 0.85rem; color: #475569; margin-bottom: 1.5rem; }
+        .footer-social a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #64748b;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            margin-right: 8px;
+        }
+        .footer-social a:hover {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: rgba(108, 99, 255, 0.4);
+            color: #a78bfa;
+            transform: translateY(-2px);
+        }
+        .footer-divider {
+            border-color: rgba(255,255,255,0.05);
+            margin: 2rem 0 1.5rem;
+        }
+        .footer-copyright { font-size: 0.82rem; color: #334155; text-align: center; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hero-stats { gap: 1.5rem; }
+            .hero-visual { margin-top: 3rem; }
+            .navbar-nav { padding: 1rem 0; gap: 0.25rem; }
+        }
+        @media (max-width: 576px) {
+            .hero-title { font-size: 2rem; }
+            .btn-hero-primary, .btn-hero-secondary { width: 100%; justify-content: center; }
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeInUp { animation: fadeInUp 0.7s ease forwards; }
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .delay-2 { animation-delay: 0.25s; opacity: 0; }
+        .delay-3 { animation-delay: 0.4s; opacity: 0; }
+        .delay-4 { animation-delay: 0.55s; opacity: 0; }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar-custom">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between w-100">
+            <a href="/" class="navbar-brand-logo">Edu<span>Learn</span></a>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="#cours" class="nav-link-custom">
+                    <i class="bi bi-book me-1"></i>Cours
+                </a>
+                <a href="#cours" class="nav-link-custom">
+                    <i class="bi bi-star me-1"></i>Populaires
+                </a>
+                <a href="#cours" class="nav-link-custom">
+                    <i class="bi bi-info-circle me-1"></i>À propos
+                </a>
+                <a href="#cours" class="btn-nav-cta ms-2">
+                    <i class="bi bi-rocket-takeoff me-1"></i>Commencer
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero-section">
+    <div class="container" style="position:relative; z-index:2;">
+        <div class="row align-items-center g-5">
+            <!-- Left content -->
+            <div class="col-lg-6">
+                <div class="hero-badge animate-fadeInUp delay-1">
+                    <i class="bi bi-stars"></i>
+                    Plateforme #1 en France
+                </div>
+                <h1 class="hero-title animate-fadeInUp delay-2">
+                    Apprenez les<br>
+                    <span class="gradient-text">compétences du futur</span><br>
+                    dès aujourd'hui
+                </h1>
+                <p class="hero-subtitle animate-fadeInUp delay-3">
+                    Accédez à des cours de qualité en Java, Python, Web et DevOps.
+                    Formez-vous à votre rythme avec des experts passionnés.
+                </p>
+                <div class="d-flex gap-3 flex-wrap animate-fadeInUp delay-4">
+                    <a href="#cours" class="btn-hero-primary">
+                        <i class="bi bi-play-circle-fill"></i>
+                        Explorer les cours
+                    </a>
+                    <a href="#cours" class="btn-hero-secondary">
+                        <i class="bi bi-play-fill"></i>
+                        Voir la démo
+                    </a>
+                </div>
+                <div class="hero-stats animate-fadeInUp delay-4">
+                    <div class="stat-item">
+                        <div class="stat-number">6+</div>
+                        <div class="stat-label">Cours disponibles</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Gratuit &amp; Accès libre</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">4.9★</div>
+                        <div class="stat-label">Note moyenne</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Right visual -->
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="hero-card-float">
+                        <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=60"
+                             alt="Cours Java" class="hero-card-inner-img">
+                        <div class="hero-card-tag">⭐ Cours populaire</div>
+                        <div class="hero-card-title">Java pour les Débutants</div>
+                        <div class="hero-card-meta">
+                            <i class="bi bi-clock" style="color:#6C63FF;"></i>
+                            12h 30min
+                            <span style="color:#334155;">•</span>
+                            <i class="bi bi-people" style="color:#4FACFE;"></i>
+                            2 400 apprenants
+                        </div>
+                        <div class="hero-card-progress">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span style="font-size:0.72rem;color:#64748b;">Progression</span>
+                                <span style="font-size:0.72rem;color:#6C63FF;font-weight:700;">68%</span>
+                            </div>
+                            <div class="progress-bar-custom">
+                                <div class="progress-bar-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== COURSES SECTION ===== -->
+<section class="courses-section" id="cours">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-badge">
+                <i class="bi bi-mortarboard-fill"></i>
+                Catalogue complet
+            </div>
+            <h2 class="section-title">Nos cours disponibles</h2>
+            <p class="section-subtitle">Des formations conçues par des experts, pour tous les niveaux</p>
+        </div>
+
+        <div class="row g-4" th:if="${courses != null and !courses.empty}">
+            <div class="col-md-6 col-lg-4" th:each="course : ${courses}">
+                <div class="course-card h-100">
+                    <div class="course-img-wrapper">
+                        <img th:src="${course.imageUrl}"
+                             th:alt="${course.titre}"
+                             class="course-img"
+                             onerror="this.src='https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=60'">
+                        <div class="course-img-overlay"></div>
+                        <div class="course-play-btn">
+                            <i class="bi bi-play-fill"></i>
+                        </div>
+                        <!-- Badge catégorie -->
+                        <span class="course-badge"
+                              th:classappend="${course.categorie == 'Java'} ? 'badge-java' :
+                                             (${course.categorie == 'Web'} ? 'badge-web' :
+                                             (${course.categorie == 'Python'} ? 'badge-python' :
+                                             (${course.categorie == 'DevOps'} ? 'badge-devops' : 'badge-default')))"
+                              th:text="${course.categorie}">
+                            Catégorie
+                        </span>
+                    </div>
+                    <div class="course-body">
+                        <h3 class="course-title" th:text="${course.titre}">Titre du cours</h3>
+                        <p class="course-desc" th:text="${course.description}">Description</p>
+                        <div class="course-meta">
+                            <div class="meta-item">
+                                <i class="bi bi-clock"></i>
+                                <span th:text="${course.duree}">Durée</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="niveau-badge"
+                                      th:classappend="${course.niveau == 'Débutant'} ? 'niveau-debutant' :
+                                                     (${course.niveau == 'Intermédiaire'} ? 'niveau-intermediaire' : 'niveau-avance')"
+                                      th:text="${course.niveau}">
+                                    Niveau
+                                </span>
+                            </div>
+                        </div>
+                        <a th:href="@{/cours/{id}(id=${course.id})}" class="btn-voir-cours">
+                            <i class="bi bi-play-circle"></i>
+                            Voir le cours
+                            <i class="bi bi-arrow-right ms-auto"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="text-center py-5" th:if="${courses == null or courses.empty}">
+            <i class="bi bi-inbox" style="font-size:3rem;color:#334155;"></i>
+            <p class="mt-3" style="color:#475569;">Aucun cours disponible pour le moment.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer-custom">
+    <div class="container">
+        <div class="row align-items-start g-4">
+            <div class="col-md-4">
+                <div class="footer-logo">EduLearn</div>
+                <div class="footer-tagline">Apprendre, évoluer, réussir.</div>
+                <div class="footer-social">
+                    <a href="#" title="Twitter"><i class="bi bi-twitter-x"></i></a>
+                    <a href="#" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                    <a href="#" title="GitHub"><i class="bi bi-github"></i></a>
+                    <a href="#" title="YouTube"><i class="bi bi-youtube"></i></a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <h6 style="color:#e2e8f0;font-weight:700;margin-bottom:1rem;">Navigation</h6>
+                <ul style="list-style:none;padding:0;margin:0;">
+                    <li style="margin-bottom:0.5rem;"><a href="/" style="color:#475569;text-decoration:none;font-size:0.875rem;transition:color 0.2s;" onmouseover="this.style.color='#6C63FF'" onmouseout="this.style.color='#475569'">Accueil</a></li>
+                    <li style="margin-bottom:0.5rem;"><a href="#cours" style="color:#475569;text-decoration:none;font-size:0.875rem;" onmouseover="this.style.color='#6C63FF'" onmouseout="this.style.color='#475569'">Cours</a></li>
+                    <li style="margin-bottom:0.5rem;"><a href="#" style="color:#475569;text-decoration:none;font-size:0.875rem;" onmouseover="this.style.color='#6C63FF'" onmouseout="this.style.color='#475569'">À propos</a></li>
+                    <li><a href="#" style="color:#475569;text-decoration:none;font-size:0.875rem;" onmouseover="this.style.color='#6C63FF'" onmouseout="this.style.color='#475569'">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6 style="color:#e2e8f0;font-weight:700;margin-bottom:1rem;">Technologies</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <span style="background:rgba(251,146,60,0.12);color:#fb923c;border:1px solid rgba(251,146,60,0.25);font-size:0.72rem;font-weight:600;padding:0.2rem 0.7rem;border-radius:50px;">Java</span>
+                    <span style="background:rgba(96,165,250,0.12);color:#60a5fa;border:1px solid rgba(96,165,250,0.25);font-size:0.72rem;font-weight:600;padding:0.2rem 0.7rem;border-radius:50px;">Web</span>
+                    <span style="background:rgba(74,222,128,0.12);color:#4ade80;border:1px solid rgba(74,222,128,0.25);font-size:0.72rem;font-weight:600;padding:0.2rem 0.7rem;border-radius:50px;">Python</span>
+                    <span style="background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.25);font-size:0.72rem;font-weight:600;padding:0.2rem 0.7rem;border-radius:50px;">DevOps</span>
+                </div>
+            </div>
+        </div>
+        <hr class="footer-divider">
+        <p class="footer-copyright">
+            &copy; 2024 <strong style="color:#6C63FF;">EduLearn</strong>. Tous droits réservés.
+            Fait avec <i class="bi bi-heart-fill" style="color:#f87171;"></i> en Spring Boot.
+        </p>
+    </div>
+</footer>
+
+<!-- Bootstrap 5.3 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+        const navbar = document.querySelector('.navbar-custom');
+        if (window.scrollY > 50) {
+            navbar.style.background = 'rgba(8, 8, 18, 0.97)';
+            navbar.style.borderBottomColor = 'rgba(108, 99, 255, 0.3)';
+        } else {
+            navbar.style.background = 'rgba(15, 15, 26, 0.85)';
+            navbar.style.borderBottomColor = 'rgba(108, 99, 255, 0.2)';
+        }
+    });
+
+    // Intersection Observer for card animations
+    const cards = document.querySelectorAll('.course-card');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }, i * 100);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    cards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(24px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+</script>
+
+</body>
+</html>

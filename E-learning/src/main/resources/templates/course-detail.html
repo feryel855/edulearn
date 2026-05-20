@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" th:content="${'EduLearn - ' + course.titre + ' - ' + course.description}">
+    <title th:text="${course.titre + ' | EduLearn'}">Détail du Cours | EduLearn</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== GLOBAL ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0f0f1a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1a1a2e; }
+        ::-webkit-scrollbar-thumb { background: #6C63FF; border-radius: 3px; }
+
+        /* ===== NAVBAR ===== */
+        .navbar-custom {
+            background: rgba(15, 15, 26, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar-brand-logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+        .navbar-brand-logo span { color: #4FACFE; }
+        .nav-link-custom {
+            color: #a0aec0 !important;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.4rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .nav-link-custom:hover { color: #fff !important; background: rgba(108, 99, 255, 0.15); }
+        .btn-nav-cta {
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            color: #fff !important;
+            font-weight: 600;
+            padding: 0.45rem 1.3rem !important;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.35);
+        }
+        .btn-nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(108, 99, 255, 0.55); }
+
+        /* ===== PAGE WRAPPER ===== */
+        .page-wrapper {
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+
+        /* ===== BREADCRUMB ===== */
+        .breadcrumb-section {
+            background: rgba(255,255,255,0.015);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 0.85rem 0;
+        }
+        .breadcrumb-custom { margin: 0; padding: 0; list-style: none; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .breadcrumb-custom li { font-size: 0.82rem; color: #475569; }
+        .breadcrumb-custom li a { color: #6C63FF; text-decoration: none; font-weight: 500; }
+        .breadcrumb-custom li a:hover { color: #4FACFE; }
+        .breadcrumb-custom li.active { color: #94a3b8; }
+        .breadcrumb-sep { color: #334155; }
+
+        /* ===== HERO COURSE ===== */
+        .course-hero {
+            background: linear-gradient(135deg, #0d0921 0%, #0f0f1a 50%, #091428 100%);
+            padding: 3rem 0 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .course-hero::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(108, 99, 255, 0.08) 0%, transparent 70%);
+            top: -100px;
+            right: -100px;
+            border-radius: 50%;
+        }
+
+        .course-cat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.3rem 0.9rem;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+        }
+        .badge-java    { background: rgba(255,140,0,0.15);  color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+        .badge-web     { background: rgba(59,130,246,0.15);  color: #60a5fa; border: 1px solid rgba(96,165,250,0.3); }
+        .badge-python  { background: rgba(34,197,94,0.15);   color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+        .badge-devops  { background: rgba(239,68,68,0.15);   color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+        .badge-default { background: rgba(108,99,255,0.15);  color: #a78bfa; border: 1px solid rgba(167,139,250,0.3); }
+
+        .course-hero-title {
+            font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.25;
+            letter-spacing: -0.5px;
+            margin-bottom: 1rem;
+        }
+        .course-hero-meta {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+            margin-top: 1.25rem;
+        }
+        .hero-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        .hero-meta-item i { color: #6C63FF; font-size: 1rem; }
+        .niveau-pill {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.28rem 0.85rem;
+            border-radius: 50px;
+        }
+        .niveau-debutant    { background: rgba(34,197,94,0.12);  color: #4ade80; border: 1px solid rgba(74,222,128,0.25); }
+        .niveau-intermediaire { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+        .niveau-avance      { background: rgba(239,68,68,0.12);  color: #f87171; border: 1px solid rgba(248,113,113,0.25); }
+
+        /* ===== VIDEO SECTION ===== */
+        .video-section {
+            padding: 2.5rem 0 1.5rem;
+        }
+        .video-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(108,99,255,0.1);
+        }
+        .video-ratio-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+        }
+        .video-ratio-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* ===== CONTENT SECTION ===== */
+        .content-section { padding: 2rem 0 4rem; }
+
+        .info-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 20px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .info-card-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #475569;
+            margin-bottom: 1rem;
+        }
+        .description-text {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            line-height: 1.8;
+            font-weight: 400;
+        }
+
+        .detail-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .detail-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 0.7rem 1.1rem;
+            font-size: 0.875rem;
+        }
+        .detail-pill i { font-size: 1.1rem; }
+        .detail-pill .pill-label { font-size: 0.7rem; color: #475569; font-weight: 500; display: block; line-height: 1; }
+        .detail-pill .pill-value { font-size: 0.875rem; color: #e2e8f0; font-weight: 600; display: block; line-height: 1.3; margin-top: 2px; }
+
+        /* ===== SIDEBAR CARD ===== */
+        .sidebar-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            position: sticky;
+            top: 100px;
+        }
+        .sidebar-thumb {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        .sidebar-body { padding: 1.5rem; }
+        .sidebar-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #4ade80;
+            margin-bottom: 0.25rem;
+        }
+        .sidebar-price-sub { font-size: 0.8rem; color: #475569; margin-bottom: 1.25rem; }
+        .btn-enroll {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background: linear-gradient(135deg, #6C63FF, #4FACFE);
+            color: #fff;
+            font-weight: 700;
+            padding: 0.85rem 1.5rem;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            border: none;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.4);
+            margin-bottom: 0.75rem;
+        }
+        .btn-enroll:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.6);
+            color: #fff;
+        }
+        .sidebar-features { list-style: none; padding: 0; margin: 1.25rem 0 0; }
+        .sidebar-features li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: #64748b;
+            padding: 0.45rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .sidebar-features li:last-child { border-bottom: none; }
+        .sidebar-features li i { color: #4ade80; font-size: 0.9rem; }
+
+        /* ===== BACK BUTTON ===== */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #94a3b8;
+            font-weight: 600;
+            padding: 0.6rem 1.3rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            margin-bottom: 2rem;
+        }
+        .btn-back:hover {
+            background: rgba(108, 99, 255, 0.12);
+            border-color: rgba(108, 99, 255, 0.35);
+            color: #6C63FF;
+            transform: translateX(-3px);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer-custom {
+            background: #080812;
+            border-top: 1px solid rgba(108, 99, 255, 0.12);
+            padding: 2rem 0;
+        }
+        .footer-copyright { font-size: 0.82rem; color: #334155; text-align: center; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 991px) {
+            .sidebar-card { position: static; margin-top: 2rem; }
+        }
+        @media (max-width: 768px) {
+            .course-hero-meta { gap: 0.75rem; }
+        }
+
+        /* ===== ANIMATION ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-in { animation: fadeInUp 0.6s ease forwards; }
+        .d1 { animation-delay: 0.05s; opacity: 0; }
+        .d2 { animation-delay: 0.15s; opacity: 0; }
+        .d3 { animation-delay: 0.25s; opacity: 0; }
+        .d4 { animation-delay: 0.35s; opacity: 0; }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar-custom">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between w-100">
+            <a href="/" class="navbar-brand-logo">Edu<span>Learn</span></a>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="/#cours" class="nav-link-custom"><i class="bi bi-book me-1"></i>Cours</a>
+                <a href="/#cours" class="nav-link-custom"><i class="bi bi-star me-1"></i>Populaires</a>
+                <a href="/#cours" class="nav-link-custom"><i class="bi bi-info-circle me-1"></i>À propos</a>
+                <a href="/" class="btn-nav-cta ms-2"><i class="bi bi-house me-1"></i>Accueil</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+
+    <!-- ===== BREADCRUMB ===== -->
+    <div class="breadcrumb-section">
+        <div class="container">
+            <ul class="breadcrumb-custom">
+                <li><a href="/"><i class="bi bi-house-fill me-1"></i>Accueil</a></li>
+                <li class="breadcrumb-sep"><i class="bi bi-chevron-right" style="font-size:0.7rem;"></i></li>
+                <li><a href="/#cours">Cours</a></li>
+                <li class="breadcrumb-sep"><i class="bi bi-chevron-right" style="font-size:0.7rem;"></i></li>
+                <li class="active" th:text="${course.titre}">Titre du cours</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== COURSE HERO ===== -->
+    <section class="course-hero">
+        <div class="container" style="position:relative;z-index:2;">
+            <!-- Badge catégorie -->
+            <span class="course-cat-badge animate-in d1"
+                  th:classappend="${course.categorie == 'Java'} ? 'badge-java' :
+                                 (${course.categorie == 'Web'} ? 'badge-web' :
+                                 (${course.categorie == 'Python'} ? 'badge-python' :
+                                 (${course.categorie == 'DevOps'} ? 'badge-devops' : 'badge-default')))"
+                  th:text="${course.categorie}">
+                Catégorie
+            </span>
+            <h1 class="course-hero-title animate-in d2" th:text="${course.titre}">Titre du cours</h1>
+            <!-- Meta -->
+            <div class="course-hero-meta animate-in d3">
+                <div class="hero-meta-item">
+                    <i class="bi bi-clock-fill"></i>
+                    <span th:text="${course.duree}">Durée</span>
+                </div>
+                <div class="hero-meta-item">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    <span class="niveau-pill"
+                          th:classappend="${course.niveau == 'Débutant'} ? 'niveau-debutant' :
+                                         (${course.niveau == 'Intermédiaire'} ? 'niveau-intermediaire' : 'niveau-avance')"
+                          th:text="${course.niveau}">Niveau</span>
+                </div>
+                <div class="hero-meta-item">
+                    <i class="bi bi-play-circle-fill"></i>
+                    Accès vidéo inclus
+                </div>
+                <div class="hero-meta-item">
+                    <i class="bi bi-award-fill" style="color:#fbbf24;"></i>
+                    Certificat offert
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== VIDEO SECTION ===== -->
+    <section class="video-section">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Main content -->
+                <div class="col-lg-8">
+                    <!-- Video Player -->
+                    <div class="video-card animate-in d1">
+                        <div class="video-ratio-wrapper">
+                            <iframe
+                                th:src="${course.videoUrl}"
+                                title="Vidéo du cours"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen
+                                loading="lazy">
+                            </iframe>
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="content-section">
+                        <!-- Back Button -->
+                        <a href="/" class="btn-back animate-in d2">
+                            <i class="bi bi-arrow-left"></i>
+                            Retour aux cours
+                        </a>
+
+                        <!-- Description -->
+                        <div class="info-card animate-in d3">
+                            <div class="info-card-title">
+                                <i class="bi bi-file-text me-2" style="color:#6C63FF;"></i>
+                                À propos de ce cours
+                            </div>
+                            <p class="description-text" th:text="${course.description}">Description complète du cours.</p>
+                        </div>
+
+                        <!-- Details Pills -->
+                        <div class="info-card animate-in d4">
+                            <div class="info-card-title">
+                                <i class="bi bi-info-circle me-2" style="color:#6C63FF;"></i>
+                                Informations
+                            </div>
+                            <div class="detail-pills">
+                                <div class="detail-pill">
+                                    <i class="bi bi-clock" style="color:#6C63FF;"></i>
+                                    <div>
+                                        <span class="pill-label">Durée</span>
+                                        <span class="pill-value" th:text="${course.duree}">Durée</span>
+                                    </div>
+                                </div>
+                                <div class="detail-pill">
+                                    <i class="bi bi-bar-chart" style="color:#4FACFE;"></i>
+                                    <div>
+                                        <span class="pill-label">Niveau</span>
+                                        <span class="pill-value" th:text="${course.niveau}">Niveau</span>
+                                    </div>
+                                </div>
+                                <div class="detail-pill">
+                                    <i class="bi bi-tag" style="color:#a78bfa;"></i>
+                                    <div>
+                                        <span class="pill-label">Catégorie</span>
+                                        <span class="pill-value" th:text="${course.categorie}">Catégorie</span>
+                                    </div>
+                                </div>
+                                <div class="detail-pill">
+                                    <i class="bi bi-play-circle" style="color:#4ade80;"></i>
+                                    <div>
+                                        <span class="pill-label">Format</span>
+                                        <span class="pill-value">Vidéo HD</span>
+                                    </div>
+                                </div>
+                                <div class="detail-pill">
+                                    <i class="bi bi-globe" style="color:#fbbf24;"></i>
+                                    <div>
+                                        <span class="pill-label">Langue</span>
+                                        <span class="pill-value">Français</span>
+                                    </div>
+                                </div>
+                                <div class="detail-pill">
+                                    <i class="bi bi-infinity" style="color:#f87171;"></i>
+                                    <div>
+                                        <span class="pill-label">Accès</span>
+                                        <span class="pill-value">Illimité</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <div class="sidebar-card animate-in d2">
+                        <img th:src="${course.imageUrl}"
+                             th:alt="${course.titre}"
+                             class="sidebar-thumb"
+                             onerror="this.src='https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=60'">
+                        <div class="sidebar-body">
+                            <div class="sidebar-price">Gratuit</div>
+                            <div class="sidebar-price-sub">Accès complet &amp; illimité</div>
+                            <a href="#" class="btn-enroll">
+                                <i class="bi bi-rocket-takeoff-fill"></i>
+                                S'inscrire maintenant
+                            </a>
+                            <a href="/" class="btn-back" style="width:100%;justify-content:center;margin-bottom:0;">
+                                <i class="bi bi-arrow-left"></i>
+                                Retour à l'accueil
+                            </a>
+                            <ul class="sidebar-features">
+                                <li><i class="bi bi-check-circle-fill"></i> Accès vidéo illimité</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Exercices pratiques inclus</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Certificat de réussite</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Support communautaire</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Mises à jour gratuites</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer-custom">
+    <div class="container">
+        <p class="footer-copyright">
+            &copy; 2024 <strong style="color:#6C63FF;">EduLearn</strong>. Tous droits réservés.
+            Fait avec <i class="bi bi-heart-fill" style="color:#f87171;"></i> en Spring Boot.
+        </p>
+    </div>
+</footer>
+
+<!-- Bootstrap 5.3 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
